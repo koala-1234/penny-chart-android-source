@@ -1,0 +1,69 @@
+/* 2.8.61 — loaded last. Checkboxes, on/off switches and the quote-status colours. */
+
+/* A checkbox is not a text field: the global input rule gave it min-height 44px (a 22x44 box), and
+   pc-theme's input:focus ring then drew a tall rectangle around it after a tap. */
+input[type=checkbox]{min-height:0;padding:0;border:0;background:none;box-shadow:none;margin:0;flex:none}
+input[type=checkbox]:focus{box-shadow:none;outline:none;border-color:transparent}
+input[type=checkbox]:focus-visible{outline:2px solid var(--acc-line,#ffffff52);outline-offset:3px;border-radius:5px}
+.setting-row input[type=checkbox]{width:22px;height:22px}
+
+/* On/off switch (alarm lists) */
+.tgl{position:relative;flex:none;width:48px;min-width:48px;height:28px;min-height:28px!important;padding:0!important;margin:0 2px;border:0!important;border-radius:14px;background:#3a3a3a!important;box-shadow:inset 0 0 0 1px #4a4a4a;transition:background .15s}
+.tgl::before{content:'';position:absolute;inset:-8px -4px}   /* 44px touch target */
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#9a9a9a;transition:transform .15s,background .15s}
+.tgl[aria-checked=true]{background:#3f8f3a!important;box-shadow:none}
+.tgl[aria-checked=true]::after{transform:translateX(20px);background:#fff}
+.tgl:focus{outline:none}
+.tgl:focus-visible{outline:2px solid var(--acc-line,#ffffff52);outline-offset:2px}
+.tgl:disabled{opacity:.45}
+.alert-card.off>div:first-child{opacity:.55}
+
+/* Quote status: one colour per state, the same in the top pill and on the chart.
+   실시간 = 연두, 지연 = 노랑, 연결 끊김 = 빨강, 연결 중·갱신 중 = 회색(깜빡임), 샘플·저장 자료 = 회색 */
+:root{--st-live:#8bd86a;--st-delay:#dcb965;--st-down:#ec8a95;--st-busy:#a6a6a6;--st-off:#8a8a8a}
+.syncpill.ok{color:var(--st-live)}
+.syncpill.ok .sdot{background:var(--st-live);box-shadow:0 0 6px #8bd86a88}
+.syncpill.delayed{color:var(--st-delay)}
+.syncpill.delayed .sdot{background:var(--st-delay);box-shadow:none}
+.syncpill.warn{color:var(--st-down)}
+.syncpill.warn .sdot{background:var(--st-down);box-shadow:none}
+.syncpill.busy{color:var(--st-busy)}
+.syncpill.off{color:var(--st-off)}
+.syncpill.off .sdot{background:var(--st-off);box-shadow:none}
+#chartView #sourceBadge.ok{color:var(--st-live)}
+#chartView #sourceBadge.delayed{color:var(--st-delay)}
+#chartView #sourceBadge.warn{color:var(--st-down)}
+#chartView #sourceBadge.busy{color:var(--st-busy)}
+#chartView #sourceBadge.off{color:var(--st-off)}
+#chartView #sourceBadge.busy::before,#chartView #sourceBadge.off::before,#chartView #sourceBadge.warn::before{box-shadow:none}
+
+/* ---- 2.8.61 settings layout: one switch look, label left / control right, details folded ---- */
+.settings-v2 .settings-group{gap:0}
+.settings-v2 .settings-group>*{flex:1 1 100%}
+.settings-v2 .settings-group>h2{margin:0 0 6px}
+.settings-v2 .setting-row{min-height:46px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.settings-v2 .setting-row select{flex:0 1 auto;max-width:58%;min-height:36px;padding:6px 10px;font-size:12.5px;border-radius:10px}
+.settings-v2 .setting-row.sub{padding-left:14px;color:var(--muted);font-size:12.5px}
+.settings-v2 .setting-row[hidden]{display:none}
+.settings-v2 .setting-button{min-height:46px;font-size:13.5px}
+.settings-v2 .settings-group>button.wide{flex:1 1 calc(50% - 4px);margin:8px 0 0;min-height:40px}
+.settings-v2 .settings-group>button.wide+button.wide{margin-left:8px}
+.settings-v2 .settings-group>button.wide[hidden]+button.wide,.settings-v2 #syncMain{margin-left:0}
+.settings-v2 .settings-group>.notice{margin:2px 0 8px}
+.settings-v2 .settings-group>p.small{margin:8px 0 0}
+.settings-v2 #appLockHint{margin-top:8px}
+.settings-v2 #prefLevelNote:empty{display:none}
+.settings-v2 details.more{margin-top:8px}
+.settings-v2 details.more>summary{list-style:none;cursor:pointer;color:var(--muted);font-size:12px;padding:6px 0;display:flex;align-items:center;gap:6px}
+.settings-v2 details.more>summary::-webkit-details-marker{display:none}
+.settings-v2 details.more>summary::before{content:'›';display:inline-block;font-size:15px;transition:transform .15s}
+.settings-v2 details.more[open]>summary::before{transform:rotate(90deg)}
+.settings-v2 details.more p{margin:4px 0 8px}
+.settings-v2 #setAbout .textbtn{margin-top:6px;text-align:left}
+
+/* checkbox drawn as the same switch as .tgl */
+input[type=checkbox].switch{appearance:none;-webkit-appearance:none;position:relative;width:48px!important;height:28px!important;min-height:28px;border-radius:14px;background:#3a3a3a;box-shadow:inset 0 0 0 1px #4a4a4a;cursor:pointer;transition:background .15s}
+input[type=checkbox].switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#9a9a9a;transition:transform .15s,background .15s}
+input[type=checkbox].switch:checked{background:#3f8f3a;box-shadow:none}
+input[type=checkbox].switch:checked::after{transform:translateX(20px);background:#fff}
+input[type=checkbox].switch:disabled{opacity:.45}

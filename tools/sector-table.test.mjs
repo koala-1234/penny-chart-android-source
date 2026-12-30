@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {tableView} from '../app/src/main/assets/compass/sector-table.mjs';
+import {SECTORS} from '../app/src/main/assets/compass/sector-rotation-model.mjs';
+function fixture(reverse=false){const data={SPY:[]};for(const [s]of SECTORS)data[s]=[];for(let i=0;i<90;i++){const date=new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10);data.SPY.push({date,close:100+i*.1});SECTORS.forEach(([s],n)=>{const v=(reverse?89-i:i);data[s].push({date,close:100+i*.1+(n%2?-.001:.001)*v*v});});}return {data,status:{}};}
+test('only 6 and 12 trading-day comparisons are accepted',()=>{for(const d of [6,12])assert.equal(tableView(fixture(),d).tail,d);for(const d of [1,7,30,6.5])assert.throws(()=>tableView(fixture(),d));});
+test('changing period recomputes returns from the corresponding prior trading session',()=>{const f=fixture(),a=tableView(f,6),b=tableView(f,12);assert.equal(a.rows.length,11);const row=a.rows.find(r=>r.symbol==='XLK'),tail=f.data.XLK.at(-1).close,base=f.data.XLK.at(-7).close;assert.ok(Math.abs(row.change-100*(tail/base-1))<1e-9);assert.notEqual(row.change,b.rows.find(r=>r.symbol==='XLK').change);});
+test('table colors follow current PC quadrant calculation and update with data',()=>{const a=tableView(fixture()),b=tableView(fixture(true));assert.ok(a.rows.every(r=>/^#[0-9a-f]{6}$/i.test(r.color)));assert.ok(a.rows.some(r=>r.point.quadrant!==b.rows.find(q=>q.symbol===r.symbol).point.quadrant));assert.ok(a.rows.some(r=>r.color!==b.rows.find(q=>q.symbol===r.symbol).color));});

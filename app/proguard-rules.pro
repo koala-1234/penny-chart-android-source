@@ -1,0 +1,2 @@
+-keepclassmembers class com.penny.chart.MainActivity$Bridge { @android.webkit.JavascriptInterface <methods>; }
+-keepclassmembers class com.penny.chart.ChartDownloadJob$Bridge { @android.webkit.JavascriptInterface <methods>; }

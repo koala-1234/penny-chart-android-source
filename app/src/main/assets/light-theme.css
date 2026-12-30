@@ -1,0 +1,188 @@
+/* 2.8.67: 일반(light) style. Same paper palette as PC 4.0 renderer/appearance.css html[data-style=light]
+   and chart-appearance-policy.mjs IVORY. Loaded last; every rule is scoped to body.light so the dark style is untouched.
+   bg #f8f4ea · panel #fdfaf3 · panel2 #f3eddd · bars #f5f0e3 · input #fbf7ee · line #e8dfcb · border #ddd3bd
+   text #26231d · muted #6f6858 · faint #9b927f · primary button #3a352c · accent blue #2f6fc4 */
+html:has(body.light){background:#f8f4ea;color-scheme:light}
+body.light{color-scheme:light;
+  --ink-0:#f8f4ea;--ink-1:#fbf7ee;--ink-2:#fdfaf3;--ink-3:#f5f0e3;--ink-4:#f3eddd;
+  --line:#e8dfcb;--line-soft:#efe8d8;--line-hi:#ddd3bd;
+  --tx:#26231d;--tx-mut:#6f6858;--tx-faint:#9b927f;
+  --acc:#3a352c;--acc-hi:#1d1a15;--acc-soft:rgba(38,35,29,.08);--acc-line:rgba(38,35,29,.35);
+  --oac-bg:#f8f4ea;--oac-panel:#fdfaf3;--oac-elev:#f3eddd;--oac-bd:#ddd3bd;--oac-bd-soft:#e8dfcb;
+  --oac-tx:#26231d;--oac-tx-strong:#1d1a15;--oac-mut:#6f6858;--oac-faint:#9b927f;--oac-acc:#3a352c;--oac-ring:rgba(38,35,29,.3);
+  --oac-sb-thumb:#d6cbb3;--oac-sb-thumb-hover:#c2b8a3;
+  --bg:#f8f4ea;--panel:#fdfaf3;--panel2:#f3eddd;--text:#26231d;--muted:#6f6858;--accent:#3a352c;--accentText:#fff;
+  --tone-good:#1f8a5b;--tone-warn:#9a6d0c;--tone-bad:#c0424f;
+  --st-live:#2e9a4f;--st-delay:#9a6d0c;--st-down:#c0424f;--st-busy:#6f6858;--st-off:#9b927f;
+  background:#f8f4ea;color:#26231d}
+body.light ::selection{background:rgba(47,111,196,.2);color:#26231d}
+body.light :is(.top,.bottom-nav){background:#f5f0e3;border-color:#ddd3bd}
+body.light :is(.primary,button[type=submit]){background:#3a352c;color:#fff}
+body.light .secondary{background:#f3eddd;border-color:#ddd3bd;color:#26231d}
+body.light :is(.bottom-nav button.selected span,.chip.selected,.timeframes .chip.selected){background:rgba(38,35,29,.09);color:#1d1a15}
+body.light .chip.selected{background:#3a352c;color:#fff}
+body.light .timeframes .chip.selected{background:rgba(38,35,29,.09);color:#1d1a15}
+body.light .bottom-nav button.selected{color:#1d1a15}
+body.light dialog{box-shadow:0 -10px 50px #5c4a2a2b}
+body.light dialog::backdrop{background:#26231d55}
+body.light #toast{background:#26231d;color:#fdfaf3;box-shadow:0 5px 24px #5c4a2a40}
+body.light .log-pre{background:rgba(38,35,29,.05)}
+body.light .pbar{background:rgba(38,35,29,.1)}
+body.light :is(.syncpill.ok){color:#1f7a4f}
+body.light :is(.syncpill.warn,.badge.delayed,.tv-grade[data-tone=warn],#chartView #sourceBadge.delayed){color:#9a6d0c}
+body.light :is(.syncpill.busy,.syncbox.busy){color:#6f6858}
+body.light .badge.delayed{border-color:#e3cf9a;background:rgba(154,109,12,.08)}
+body.light #drawingActive{background:#f3eddd;color:#26231d}
+body.light .draw-alert-presets .chip[aria-pressed=true]{color:#1d4f96}
+body.light #chartRegion .plan-mark.entry{color:#26231d}
+body.light #priceScaleCycle{background:#fdfaf3e8;color:#26231d}
+body.light ::-webkit-scrollbar-thumb{background:#d6cbb3}
+body.light ::-webkit-scrollbar-thumb:hover{background:#c2b8a3}
+/* switches (settings-controls.css) */
+body.light :is(.tgl,input[type=checkbox].switch){background:#ddd3bd!important;box-shadow:inset 0 0 0 1px #cfc4ab}
+body.light :is(.tgl,input[type=checkbox].switch)::after{background:#fff;box-shadow:0 1px 2px #5c4a2a33}
+body.light :is(.tgl[aria-checked=true],input[type=checkbox].switch:checked){background:#2e8a43!important;box-shadow:none}
+body.light .syncpill.ok .sdot{box-shadow:none}
+
+/* 증시나침반 (compass-mobile.css) */
+body.light #compassView{color:#26231d}
+body.light .compass-title-footer{border-top-color:#ddd3bd}
+body.light :is(.market-overview>section,.market-metric-grid>section,.market-glance,.rotation-navigator,#compassView details,.compass-sentiment){background:#fdfaf3;border-color:#ddd3bd}
+body.light :is(.market-stat,.rotation-table-wrap th,.rotation-table-wrap td){border-bottom-color:#e8dfcb}
+body.light :is(.market-stat strong[data-tone=warn],#compassView strong[data-tone=warn]){color:#9a6d0c}
+body.light .rotation-table-wrap{border-color:#ddd3bd}
+body.light .rotation-plot{background:#faf6ea}
+body.light .rotation-table-wrap tr.selected{background:#efe7d4}
+body.light .sector-days button{background:#f3eddd;border-color:#ddd3bd;color:#6f6858}
+body.light .sector-days button[aria-pressed=true]{background:#3a352c;border-color:#3a352c;color:#fff}
+body.light :is(.sector-table-panel thead th,.sector-table-panel .sector-name){background:#f5f0e3;border-bottom-color:#e8dfcb}
+
+/* 판정 (judge/judge.css) */
+body.light :is(#judgeOpen,#judgePlan,#chartView #sessionToggle,#chartView #refreshChart){border-color:#ddd3bd;background:#fdfaf3}
+body.light #judgeOpen{color:#26231d}
+body.light #judgeOpen[data-side=neutral],body.light #judgeOpen[data-side=neutral][data-lean=none]{border-color:#ddd3bd;color:#26231d}
+body.light #judgeOpen:is([data-lean=long],[data-lean=short]){border-color:color-mix(in srgb,var(--jo) 45%,#ddd3bd)}
+body.light #judgeOpen:is([data-side=long],[data-side=short]){border-color:var(--jo);color:var(--jo);background:color-mix(in srgb,var(--jo) 10%,#fdfaf3)}
+body.light #judgePlan[data-on="0"]:is([data-side=long],[data-side=short]){border-color:color-mix(in srgb,var(--jp) 45%,#ddd3bd)}
+body.light #judgePlan[data-on="1"]{border-color:var(--jp);color:var(--jp);background:color-mix(in srgb,var(--jp) 12%,#fdfaf3)}
+body.light #judgePlan[data-on="1"][data-side=neutral]{color:#26231d;border-color:#8e8571}
+body.light .chart-tools button span{color:#26231d}
+body.light #judgeBrief{border-color:#e8dfcb;background:#fdfaf3}
+body.light #judgeBrief:active{background:#f3eddd}
+body.light #judgeBrief .jb-lens{border-color:#ddd3bd}
+body.light #judgeBrief[data-lean=long]{--jb:color-mix(in srgb,var(--up,#168b80) 60%,#ddd3bd)}
+body.light #judgeBrief[data-lean=short]{--jb:color-mix(in srgb,var(--down,#dc3b49) 60%,#ddd3bd)}
+body.light #judgeBrief[data-side=long]{background:color-mix(in srgb,var(--up,#168b80) 7%,#fdfaf3)}
+body.light #judgeBrief[data-side=short]{background:color-mix(in srgb,var(--down,#dc3b49) 7%,#fdfaf3)}
+body.light #judgmentDialog{--jd-bg:#f8f4ea;--jd-card:#fdfaf3;--jd-line:#e8dfcb;--jd-text:#26231d;border-color:#ddd3bd;box-shadow:0 -12px 60px #5c4a2a33}
+body.light :is(#judgmentDialog,#judgmentAiDialog)::backdrop{background:#26231d55}
+body.light #judgeClose{background:#f3eddd;color:#26231d}
+body.light .jd-lenses{background:#f3eddd}
+body.light .jd-lenses [aria-pressed=true]{background:#fdfaf3;color:#1d1a15;box-shadow:0 1px 3px #5c4a2a26}
+body.light #judgeBody{scrollbar-color:#d6cbb3 transparent}
+body.light .jd-hero{background:linear-gradient(135deg,#fffdf8,#f3eddd)}
+body.light .jd-direction{background:rgba(38,35,29,.04)}
+body.light .jd-metrics i{background:#e8dfcb}
+body.light .jd-next p{color:#3a352c}
+body.light .jd-caution{background:#f7eed6}
+body.light :is(.jd-footer,.jd-ai-bar){background:#f5f0e3}
+body.light :is(#judgeRefresh,#judgeApply){background:#3a352c;color:#fff}
+body.light .jd-data-notes h3{color:#3a352c}
+body.light .jd-ai-bar button{background:linear-gradient(105deg,#e4ecf8,#ebe6f6);color:#1d3f73}
+body.light .jd-ai-bar svg{color:#2f6fc4}
+body.light .jd-company-basis{background:#e4ecf8;color:#1d4f96}
+/* 판정 · 단계 */
+body.light #judgmentDialog .jd-stage{border-color:#e8dfcb;background:#fdfaf3}
+body.light #judgmentDialog .jd-stage-hd b{color:#26231d}
+body.light #judgmentDialog .jd-stage[data-stage="2"]{background:#eef6f1}
+body.light #judgmentDialog .jd-stage[data-stage="3"] .jd-stage-hd b{color:#9a6d0c}
+body.light #judgmentDialog .jd-stage-track span{background:#efe8d8}
+body.light #judgmentDialog .jd-stage-track span.on{background:#3a352c;color:#fff}
+body.light #judgmentDialog .jd-stage[data-stage="2"] .jd-stage-track span.on{background:#1f7a4f}
+body.light #judgmentDialog .jd-stage[data-stage="3"] .jd-stage-track span.on{background:#b4870f;color:#fff}
+body.light #judgmentDialog .jd-stage[data-stage="4"] .jd-stage-track span.on{background:#b5404b}
+body.light #judgmentDialog .jd-stage p{color:#4a443a}
+/* 판정 · 주봉 단계 */
+body.light #judgmentDialog .ws-block{border-color:#e8dfcb;background:#fdfaf3}
+body.light #judgmentDialog .ws-head strong{color:#26231d}
+body.light #judgmentDialog .ws-chg{border-color:#ddd3bd}
+body.light #judgmentDialog .ws-chg.down{border-color:#e7b5b5}
+body.light #judgmentDialog .ws-cells span{background:#efe8d8}
+body.light #judgmentDialog .ws-cells span.on{color:#fff}
+body.light #judgmentDialog .ws-chart{background:#faf6ea}
+body.light #judgmentDialog .ws-rows li.ok{color:#26231d}
+body.light #judgmentDialog :is(.ws-table th,.ws-table td){border-bottom-color:#e8dfcb}
+/* 판정 · 장미 차트 */
+body.light .jd-rose-toolbar>div{border-color:#ddd3bd;background:#f5f0e3}
+body.light .jd-rose-toolbar [aria-pressed=true]{color:#1d1a15}
+body.light .jd-rose-toolbar>span b{color:#3a352c}
+body.light .jd-rose-chart{background:#faf6ea}
+body.light :is(.rose-fill,.rose-ticks text,.rose-label .rose-name,.rose-label .rose-value){stroke:#faf6ea}
+body.light .rose-track{fill:rgba(38,35,29,.03)}
+body.light .rose-value tspan{fill:#3a352c}
+body.light .rose-center circle{fill:#faf6ea}
+body.light .rose-total{fill:#1d1a15}
+body.light :is(.jd-rose-legend,.jd-rose-legend>div){border-top-color:#e8dfcb}
+body.light .jd-rose-heading strong{color:#1d4f96}
+body.light .jd-rose-entry-row>i{background:#e8dfcb}
+/* 판정 · AI 창 */
+body.light #judgmentAiDialog{background:#fdfaf3;color:#26231d;border-color:#ddd3bd;box-shadow:0 -12px 60px #5c4a2a33}
+body.light .jd-ai-shell>header{border-bottom-color:#e8dfcb}
+body.light .jd-ai-shell>header>button{border-color:#ddd3bd;background:#f3eddd;color:#26231d}
+body.light .jd-ai-apps button{border-color:#ddd3bd;background:#fbf7ee}
+body.light .jd-ai-apps i{background:#e4ecf8;color:#1d4f96}
+body.light .jd-ai-apps button:nth-child(2) i{background:#ebe6f6;color:#4b3b8f}
+body.light .jd-ai-apps button:nth-child(3) i{background:#f3e6dc}
+body.light .jd-ai-apps b{color:#1d4f96}
+body.light .jd-ai-apps [aria-pressed=true]{background:#e4ecf8}
+body.light .jd-ai-content details{border-color:#e8dfcb}
+body.light #judgeAiPreview{background:#f5f0e3}
+body.light .jd-ai-shell>footer{border-top-color:#e8dfcb;background:#f5f0e3}
+body.light #judgmentAiDialog button:focus-visible{outline-color:#2f6fc4}
+/* 판정 · 회색 글자와 밝은 강조색을 종이 바탕에서 읽히는 값으로 */
+body.light :where(.jd-lenses button,.jd-rose-toolbar button,.chart-tools button){color:#6f6858}
+body.light #chartView #sessionToggle:not([aria-pressed=true]),body.light #judgePlan:not([data-on="1"]){color:#6f6858}
+body.light :is(.jd-hero-top,.jd-plan-note,.jd-ai-help,.jd-ai-content summary::after,.jd-rose-hint,.jd-rose-off,.jd-rose-legend small,.jd-rose-entry-row>small,#judgmentDialog .jd-stage-hd small,#judgmentDialog .jd-stage p.jd-stage-note,#judgmentDialog .ws-chg,#judgmentDialog .ws-stage small,#judgmentDialog .ws-table th){color:#7a7262}
+body.light :is(.jd-hero p,.jd-reasons p,.jd-item p,#judgeAiPreview,.jd-rose-legend>div>span,.jd-rose-entry-row>span,#chartView #refreshChart){color:#4a443a}
+body.light :is(#judgeBrief .jb-lens,#judgeBrief .jb-conf,#judgeBrief .jb-why,#judgeBrief[data-state=pending] .jb-decision,#judgeBrief[data-state=none] .jb-decision){color:#6f6858}
+body.light .jd-caution strong{color:#7d5a10}
+body.light .jd-caution p{color:#6b5a35}
+body.light .jd-plan[data-side=short] .jd-entry strong{color:#a33a55}
+body.light .jd-ai-bar button>span:last-child{color:#2f6fc4}
+body.light .jd-ai-apps button:nth-child(3) i{color:#8a4b22}
+body.light #judgeAiError{color:#b5404b}
+body.light .jd-rose-toolbar [aria-pressed=true]{background:#3a352c;color:#fff}
+body.light .jd-lenses [aria-pressed=true]{color:#1d1a15}
+body.light .rose-ticks text{fill:#8e8571}
+body.light .rose-label .rose-value{fill:#6f6858}
+body.light .rose-side{fill:#6f6858}
+body.light #judgeBrief .jb-flag{color:#9a6d0c}
+body.light #judgmentDialog .jd-stage p.jd-stage-note.warn{color:#9a6d0c}
+body.light #judgmentDialog .jd-stage[data-stage="2"] .jd-stage-hd b{color:#1f7a4f}
+body.light #judgmentDialog .jd-stage[data-stage="4"] .jd-stage-hd b{color:#b5404b}
+body.light #judgmentDialog .jd-stage[data-stage="2"] .jd-stage-track span.on,body.light #judgmentDialog .jd-stage[data-stage="4"] .jd-stage-track span.on{color:#fff}
+body.light #chartView #sourceBadge{color:#1f7a4f}
+body.light #chartView #sourceBadge.warn{color:#6f6858}
+body.light #chartView #sessionToggle[aria-pressed=true]{color:#9a6d0c;border-color:#d9c27a;background:rgba(154,109,12,.08)}
+body.light :is(#judgmentDialog .ws-chg.up,#judgmentDialog .ws-rows li.ok i){color:#1f8a4c}
+body.light #judgmentDialog .ws-chg.down{color:#c0424f}
+body.light #judgmentDialog,body.light #judgmentAiDialog{--jd-muted:#6f6858;--jd-accent:#2f6fc4;--jd-up:#168b80;--jd-down:#c23b55}
+body.light .jd-direction{background:rgba(38,35,29,.05)}
+body.light .rose-label .rose-name{fill:#3a352c}
+body.light .rose-grid :is(circle,line){stroke:#8e857140}
+body.light .jd-rose-toolbar button[aria-pressed=true]{background:#3a352c;color:#fff}
+body.light .jd-lenses button[aria-pressed=true]{color:#1d1a15}
+/* 흐린 회색 글자 */
+body.light{--tx-faint:#857c6a}
+body.light :is(.market-progress,.rotation-status,.tv-grade){color:#6f6858}
+body.light .sector-table-panel :is(tr[data-state=missing],tr[data-state=stale]){color:#857c6a}
+/* 섹터 로테이션 그림 (compass/sector-rotation.mjs가 SVG 속성으로 색을 넣음) */
+body.light #compassView svg :is([fill="#1b1b1b"],[fill="#1e1e1e"],[fill="#131313"],[fill="#202020"]){fill:#fdfaf3}
+body.light #compassView svg :is([fill="#a2a2a2"],[fill="#bcbcbc"],[fill="#acacac"],[fill="#a3a3a3"],[fill="#b9b9b9"],[fill="#a1a1a1"],[fill="#cfcfcf"]){fill:#6f6858}
+body.light #compassView svg [fill="#eaeaea"]{fill:#26231d}
+body.light #compassView svg :is([stroke="#9f9f9f"],[stroke="#acacac"],[stroke="#a1a1a1"]){stroke:#b5ab95}
+body.light #compassView svg [stroke="#969696"]{stroke:#8e8571}
+/* 섹터 표: 파스텔 섹터색을 종이 바탕에서 읽히게 어둡게 섞음 */
+body.light .sector-table-panel tbody tr{color:color-mix(in srgb,var(--sector) 58%,#26231d)}
+body.light .sector-name small{color:color-mix(in srgb,var(--sector) 58%,#26231d)}
+html.light-boot,html.light-boot body{background:#f8f4ea;color-scheme:light}
