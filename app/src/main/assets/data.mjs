@@ -22,6 +22,8 @@ export async function localFinancial(symbol){
 export function stockCall(method,args={}){const t0=performance.now(),tag='pc:call:'+method+':'+(args.symbol||(Array.isArray(args.symbols)?args.symbols.length:'')||'');const done=()=>{try{performance.measure(tag,{start:t0,end:performance.now()});}catch{}};return stockCallRaw(method,args).then(r=>{done();return r;},e=>{done();noteBlocked(e);throw e;});}
 function stockCallRaw(method,args={}){if(!globalThis.PennyNative?.stockCall)return Promise.reject(Error('Android 앱에서 사용할 수 있습니다'));return new Promise((resolve,reject)=>{const id='st'+(++sequence),timer=setTimeout(()=>{pending.delete(id);reject(Error('시세 조회 시간이 초과되었습니다'));},60000);pending.set(id,{resolve,reject,timer});PennyNative.stockCall(id,method,JSON.stringify(args));});}
 export function pennyDefault(symbol){try{const m=JSON.parse(localStorage.getItem('penny.quoteMix.v1')||'{}'),v=/^\d[0-9A-Z]{5}$|^KOSPI$|^KOSDAQ$/.test(symbol)?m.kr:m.us;return ['free','naver','yahoo'].includes(v);}catch{return true;}}
+// The member account (AccountSync.java). Errors are codes, not sentences: account-text.mjs has the words.
+export function accountCall(method,args={}){if(!globalThis.PennyNative?.account)return Promise.reject(Error('server'));return new Promise((resolve,reject)=>{const id='ac'+(++sequence),timer=setTimeout(()=>{pending.delete(id);reject(Error('network'));},90000);pending.set(id,{resolve,reject,timer});PennyNative.account(id,method,JSON.stringify(args));});}
 let comboActive=false;
 const stockMeta=new Map();
 export const sourceFor=symbol=>stockMeta.get(symbol)||{source:'휴대폰',delay:0};

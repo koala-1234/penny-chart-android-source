@@ -59,6 +59,9 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
     private final ExecutorService network = Executors.newFixedThreadPool(3);
     // 2.8.49: logo downloads get their own thread, so a first start with 40 logos to fetch never queues behind (or in front of) the quotes and candles
     private final ExecutorService logoNet = Executors.newSingleThreadExecutor();
+    // the member account sync waits for the server: its own thread, one call at a time
+    private final ExecutorService accountNet = Executors.newSingleThreadExecutor();
+    private AccountSync account;
     private LogoStore logos;
     private WebView web;
     private byte[] pendingExport;
@@ -79,7 +82,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         ownerPair=new OwnerPairServer(this,sync,(fn,v)->js("window."+fn+"&&window."+fn+"("+v+")"),qr->syncWorker.submit(()->{sync.pair(qr);return sync.linkedTo(new JSONObject(qr).getString("fp"));}).get(25,java.util.concurrent.TimeUnit.SECONDS));
         stocks=new StockData(sync::secretValue);stocks.tossProxy=sync::tossViaPc;stocks.pcChart=sync::chartCache;stocks.pcLinked=()->sync.hasPeer()||relay!=null&&relay.hasPc();stocks.tossHere=getSharedPreferences("stock",MODE_PRIVATE).getBoolean("tossHere",false);logos=new LogoStore(getFilesDir());
         relay=new RelayLink(this,(fn,v)->js("window."+fn+"&&window."+fn+"("+v+")"));
-        relay.onWipe=this::wipeAll;
+        relay.onWipe=this::wipeAll;account=new AccountSync(this);
         relay.ownName=sync::deviceName;   // 2.8.62: sent to the other devices end-to-end encrypted only
         updates=new UpdateManager(this,(fn,v)->js("window."+fn+"&&window."+fn+"("+v+")"));
         try{Class.forName("com.penny.chart.PushBridge").getMethod("start",android.content.Context.class).invoke(null,this);}catch(Throwable ignored){}
@@ -242,6 +245,9 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         @JavascriptInterface public void tossReclaim(){if(stocks!=null)stocks.tossReclaim();}
         @JavascriptInterface public boolean pcLinked(){java.util.function.BooleanSupplier f=stocks.pcLinked;return f!=null&&f.getAsBoolean();}
         @JavascriptInterface public void setTossHere(boolean on){stocks.tossHere=on;getSharedPreferences("stock",MODE_PRIVATE).edit().putBoolean("tossHere",on).apply();}
+        @JavascriptInterface public void account(String id,String method,String args){if(id==null||id.length()>100||method==null||args==null||args.length()>8*1024*1024)return;
+            if(("login".equals(method)||"logout".equals(method))&&lockedOut()){result(id,null,"locked");return;}
+            accountNet.execute(()->{try{result(id,account.call(method,args),null);}catch(AccountSync.Code e){result(id,null,e.getMessage());}catch(Exception e){Log.w("Penny","account "+method+": "+e.getClass().getSimpleName());result(id,null,"server");}});}
         @JavascriptInterface public String netType(){return ChartNetwork.type(MainActivity.this); }
         @JavascriptInterface public void setDeviceName(String name){if(name==null||name.length()>60)return;syncWorker.execute(()->{sync.setDeviceName(name);relayWorker.execute(()->relay.refresh());});}
         @JavascriptInterface public void devRename(String id,String name){if(lockedOut())return;if(id.length()>60||name==null||name.length()>60)return;syncWorker.execute(()->sync.devRename(id,name));}
@@ -393,8 +399,9 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
     private void wipeAll(){
         try{sync.wipeLocal();}catch(Exception ignored){}
         try{relay.wipeLocal();}catch(Exception ignored){}
+        if(account!=null)account.wipe();
         runOnUiThread(()->{if(web!=null){web.evaluateJavascript("try{localStorage.clear();sessionStorage.clear();}catch(e){}",null);web.postDelayed(()->web.reload(),700);}});
     }
 
-    @Override protected void onDestroy(){uiActive=false;downloadWatch.removeCallbacksAndMessages(null);if(downloadNetwork!=null)try{getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(downloadNetwork);}catch(RuntimeException ignored){}if(lock!=null)lock.dispose();if(ownerPair!=null)ownerPair.stop();if(isFinishing()&&lock!=null)lock.onClose();stopService(new Intent(this,ChartDownloadService.class));destroyed=true;network.shutdownNow();syncWorker.shutdownNow();relayWorker.shutdownNow();secWork.shutdownNow();logoNet.shutdownNow();if(web!=null){web.removeJavascriptInterface("PennyNative");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){uiActive=false;downloadWatch.removeCallbacksAndMessages(null);if(downloadNetwork!=null)try{getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(downloadNetwork);}catch(RuntimeException ignored){}if(lock!=null)lock.dispose();if(ownerPair!=null)ownerPair.stop();if(isFinishing()&&lock!=null)lock.onClose();stopService(new Intent(this,ChartDownloadService.class));destroyed=true;network.shutdownNow();syncWorker.shutdownNow();relayWorker.shutdownNow();secWork.shutdownNow();logoNet.shutdownNow();accountNet.shutdown();if(web!=null){web.removeJavascriptInterface("PennyNative");web.destroy();}super.onDestroy();}
 }

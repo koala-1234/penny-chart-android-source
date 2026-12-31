@@ -59,7 +59,7 @@ export function paperTrade(portfolio,{symbol,side,quantity,price,time=Date.now()
  else {if(quantity>position.qty+1e-12)throw Error('보유 수량이 부족합니다');p.cash+=price*quantity-fee;position.qty=Math.max(0,position.qty-quantity);}
  p.positions[symbol]=position;p.trades.unshift({symbol,side,quantity,price,fee,time,note:String(note).slice(0,500)});p.trades=p.trades.slice(0,1000);return p;
 }
-export function checkAlert(alert,previous,current){if(!alert.enabled||!Number.isFinite(previous)||!Number.isFinite(current))return false;return alert.direction==='above'?previous<alert.price&&current>=alert.price:previous>alert.price&&current<=alert.price;}
+export function checkAlert(alert,previous,current){if(!alert.enabled||!Number.isFinite(previous)||!Number.isFinite(current))return false;if(alert.cross)return previous<alert.price&&current>=alert.price||previous>alert.price&&current<=alert.price;/* a PC alert that rings from either side */return alert.direction==='above'?previous<alert.price&&current>=alert.price:previous>alert.price&&current<=alert.price;}
 export function validateBackup(v){
  if(v?.format!=='penny-android'||v.schema!==1||!v.state)throw Error('Penny Android 백업 형식이 아닙니다');
  const s=v.state;if(s.interval==='1m')s.interval='15m';if(!['upbit','binance','csv','demo','pc'].includes(s.provider)||!SEC[s.interval]||typeof s.symbol!=='string'||s.symbol.length>80)throw Error('잘못된 차트 설정');
