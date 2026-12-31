@@ -6,7 +6,7 @@ import {installUpdateUi} from './update-ui.mjs';
 import {installTradeMarks} from './mobile-trade-marks.mjs';
 import {PC_CHART_THEME,PC_CHART_THEME_LIGHT} from './pc-chart-theme.mjs';
 import {isYieldSymbol,supportedInterval,safeInterval,chartType,connectionState} from './market-presentation.mjs';
-import {watchDecision,replacementShared} from './sync-replace.mjs';
+import {watchDecision,replacementShared,firstClash,firstWatch} from './sync-replace.mjs';
 import {phoneSync,recordLocal,applyOps,adoptPc,authority as watchAuthority} from './watch-sync.mjs';
 import {storageProgress} from './storage-progress.mjs';
 import {savedCounts} from './barcache.mjs';
@@ -22,7 +22,7 @@ import {createChart,DEFAULT_THEME,hasIndicator,getIndicator} from './vendor/open
 import './vendor/openalgo-charts.indicators.mjs';
 import {DrawingController} from './vendor/openalgo-charts.draw.mjs';
 import {iconize,icon} from './icons.mjs';
-import {installAccountSync} from './account-sync.mjs';
+import {installAccountSync} from './account-sync.mjs';import {TEXT} from './account-text.mjs';import {homeLocale} from './home-text.mjs';
 import {AI_APPS,buildAiPrompt} from './ai-chat.mjs';
 import {registerAll,loadStored,store,buildMap} from './pcscript/pcindicators.mjs';
 import {frame as paintScriptObjects} from './pcscript/script-objects.mjs';
@@ -726,11 +726,27 @@ window.__memberPaired=()=>{PennyNativeOr()?.relayJoinViaPc?.();toast('메인 휴
 window.__syncStatus=s=>{if((s.pcs||[]).length>(syncInfo.pcs||[]).length){lastLink=0;setTimeout(()=>window.__linkPcs?.(),1200);}hasPeer=!!s.paired;syncInfo=s;if(!s.paired)executionMarks.clear();else executionMarks.refresh();paintSync();if(s.paired&&$('#sheet').open&&$('#sheetTitle').textContent==='이 폰의 번호')$('#sheet').close();};
 setInterval(()=>{paintSync();paintConnection();},10000);
 window.__syncProgress=s=>{syncBusy=!!s.busy;$('#syncProgress').textContent=s.message||'';paintSync();};
-let firstImport=false;
+let firstImport=false,askingFirst=false;
+// first link: the phone and the PC have different lists, so the user says which one replaces the other. Closing the box joins both.
+function askFirst(c,done){
+ const w=k=>TEXT[homeLocale().startsWith('en')?'en':'ko'][k],box=document.createElement('dialog');box.className='first-ask';
+ const names=l=>l.slice(0,6).map(x=>x.name||x.symbol).join(', ')+(l.length>6?' …':'');
+ const line=(title,n,only)=>'<p><b>'+esc(title)+' · '+n+'</b>'+(only.length?'<small>'+esc(w('firstOnly')+': '+names(only))+'</small>':'')+'</p>';
+ box.innerHTML='<h2>'+esc(w('firstTitle'))+'</h2><p class="small muted">'+esc(w('firstHint'))+'</p>'+line(w('mine'),c.phone,c.phoneOnly)+line('PC',c.pc,c.pcOnly)+(c.shared?'<p class="small muted">'+esc(w('firstShared'))+'</p>':'')
+  +'<button type="button" class="primary wide" data-pick="pc">'+esc(w('firstPc'))+'</button><button type="button" class="primary wide" data-pick="phone">'+esc(w('firstPhone'))+'</button><button type="button" class="secondary wide" data-pick="both">'+esc(w('firstBoth'))+'</button>';
+ let pick='both';for(const b of box.querySelectorAll('[data-pick]'))b.onclick=()=>{pick=b.dataset.pick;box.close();};
+ box.addEventListener('close',()=>{box.remove();done(pick);});document.body.append(box);box.showModal();
+}
 window.__syncComplete=payload=>{
+ if(askingFirst)return;
+ const clash=firstImport?firstClash(state,payload):null;if(!clash)return applySync(payload,'pc');
+ askingFirst=true;askFirst(clash,pick=>{askingFirst=false;applySync(payload,pick);if(pick!=='pc')PennyNativeOr()?.syncPc?.(syncDocument());});
+};
+function applySync(payload,choice){
+ const keepPhone=choice!=='pc';
  const first=firstImport,source='pc:'+String(payload.syncSource||'primary');let sharedApplied=false,scriptsChanged=false,watchConflict=false;
  setTimeout(()=>window.__linkPcs?.(),2500);
- if(payload.mobile){try{
+ if(payload.mobile&&!keepPhone){try{
   const candidate=replacementShared(state,payload.mobile,payload.mobileAt,defaults);
   if(candidate){const valid=validateBackup({format:'penny-android',schema:1,state:candidate,imports}),keepSync=state.watchSync;state=valid.state;state.watchSync=keepSync;
    state.kept={drawings:state.drawings,templates:state.templates,indicatorSettings:state.indicatorSettings};
@@ -744,20 +760,23 @@ window.__syncComplete=payload=>{
 
  if(payload.pcCharts){scriptsChanged=JSON.stringify(pcSet.scripts)!==JSON.stringify(payload.pcScripts||[]);pcSet={scripts:Array.isArray(payload.pcScripts)?payload.pcScripts:[],map:buildMap(payload.pcCharts)};store(pcSet.scripts,pcSet.map);try{pcFailed=registerAll(pcSet.scripts);}catch(e){console.warn('pc scripts',e.message);}}
  if(Array.isArray(payload.watch?.items)){
-  state.bookmarkGroups={names:payload.watch.names||{},groupOrder:payload.watch.groupOrder||Object.keys(WATCH_COLORS),removedGroups:payload.watch.removedGroups||[]};
+  if(!keepPhone)state.bookmarkGroups={names:payload.watch.names||{},groupOrder:payload.watch.groupOrder||Object.keys(WATCH_COLORS),removedGroups:payload.watch.removedGroups||[]};
   for(const item of state.watch){if(item.color)continue;const remote=payload.watch.items.find(w=>w.symbol===item.symbol);if(remote&&WATCH_COLORS[remote.color])item.color=remote.color;}
   if(payload.watchSync?.v===2){   // 2.8.45 PC: per-item changes; the first pairing still adopts the PC list as is
-   try{if(first){applySyncedWatch(payload.watch.items,{at:0,source,initial:true});adoptPc(wsync(),payload.watchSync);state.modifiedAt=Math.max(Date.now(),Number(state.modifiedAt||0)+1);}else applyPcOps(payload.watchSync);}catch(e){toast('PC 관심목록 변경을 적용하지 못했습니다 · '+e.message);}}
+   try{if(keepPhone){keepFirst(payload,choice);adoptPc(wsync(),payload.watchSync);}else if(first){applySyncedWatch(payload.watch.items,{at:0,source,initial:true});adoptPc(wsync(),payload.watchSync);state.modifiedAt=Math.max(Date.now(),Number(state.modifiedAt||0)+1);}else applyPcOps(payload.watchSync);}catch(e){toast('PC 관심목록 변경을 적용하지 못했습니다 · '+e.message);}}
+  else if(keepPhone)keepFirst(payload,choice);
   else if(sharedApplied){const d=watchDecision(state,payload.watch.items,{source});state.watchSyncSeen??={};state.watchSyncSeen[source]=d.seen;}
   else watchConflict=applySyncedWatch(payload.watch.items,{at:Number(payload.watchAt)||0,source,initial:first}).reason==='conflict';
  }
  watchHash=JSON.stringify(state.watch);lastWatchSig=watchMsgSig();syncHash=syncContent();save();applyTheme();renderSettings();renderWatch();setIndicators();renderAlerts();
  lastAutoSync=Date.now();firstImport=false;$('#syncProgress').textContent=watchConflict?'PC 관심목록 충돌 보류 · 휴대폰 목록 보존':'동기화 완료 · 최신 설정 및 삭제 반영 · '+payload.files+'개 파일';
  PennyNativeOr()?.keysList?.();if(scriptsChanged)setTimeout(()=>location.reload(),500);toast(watchConflict?'PC 수정 시각이 없어 관심목록 충돌을 보류했습니다':'동기화 자료를 반영했습니다');setTimeout(()=>window.__prefetchRun?.(),1500);
-};
+}
 const SHOWN_INDICATORS=[];const syncDocument=()=>JSON.stringify({watchSync:watchAuthority(wsync(),state.watch,syncOrigin),bookmarkGroups:state.bookmarkGroups||{},drawings:{...(state.kept?.drawings||{}),...(state.phoneDrawings||{})},...(Array.isArray(state.kept?.templates)?{templates:state.kept.templates}:{}),modifiedAt:state.modifiedAt||0,settings:{theme:state.theme==='light'?'light':'dark',poll:Number(state.poll),color:state.color},watch:state.watch,weights:state.weights,alerts:state.alerts,drawAlerts:state.drawAlerts,history:state.history,portfolios:state.portfolios,indicatorSettings:[...state.indicatorSettings,...(state.kept?.indicatorSettings||[]).filter(i=>!hasIndicator(i.id)&&!SHOWN_INDICATORS.includes(i.id))].slice(0,8)});
+// the phone's answer must be newer than what the PC keeps, or the next sync would bring the PC's back
+function keepFirst(payload,choice){state.watch=firstWatch(state.watch,payload.watch.items,choice);save();state.watchModifiedAt=state.modifiedAt=Math.max(Date.now(),Number(state.modifiedAt||0)+1,Number(payload.mobileAt||0)+1,Number(payload.watchAt||0)+1);state.watchSource=syncOrigin;}
 window.__paired=()=>{firstImport=true;lastLink=0;PennyNativeOr()?.initialSync(syncDocument());};
-setInterval(()=>{if(active&&hasPeer&&!syncBusy&&Date.now()-lastAutoSync>60000){lastAutoSync=Date.now();PennyNativeOr()?.syncPc(syncDocument());}},10000);
+setInterval(()=>{if(active&&hasPeer&&!syncBusy&&!askingFirst&&Date.now()-lastAutoSync>60000){lastAutoSync=Date.now();PennyNativeOr()?.syncPc(syncDocument());}},10000);
 PennyNativeOr()?.syncStatus?.();
 $('#pcUnlink').onclick=()=>sheet('PC 연결 해제','<p class="small">이 폰과 PC의 연결(같은 Wi-Fi 연결과 서버 연결)을 모두 끊고, 이 폰에 받아 둔 PC 자료와 API 키를 지웁니다. PC 원본 자료와 이 폰의 관심종목은 그대로 둡니다. PC가 꺼져 있으면 PC에서도 [연결 해제]를 눌러 주세요. 해제한 뒤에 다른 PC를 연결할 수 있습니다.</p><button id="confirmForget" class="primary wide">PC 연결 해제</button>',()=>{$('#confirmForget').onclick=()=>{PennyNativeOr()?.forgetPc();relay.revokePc();$('#sheet').close();toast('PC 연결을 해제했습니다');setTimeout(()=>relay.refresh(),1500);};});
 $('#pcKill').onclick=()=>{const d=relay.pc();if(!d)return toast('서버로 연결된 PC가 없어 킬 스위치를 보낼 수 없습니다');const name=d.name||'PC';

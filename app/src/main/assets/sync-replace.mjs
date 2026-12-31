@@ -29,3 +29,18 @@ export function replacementShared(state,remote,at,defaults){
  const settings=remote.settings||{};
  return {...state,watch:normalizeWatch(remote.watch??[]),weights:structuredClone(remote.weights??defaults.weights),alerts:structuredClone(remote.alerts??[]),drawAlerts:structuredClone(remote.drawAlerts??state.drawAlerts??[]),history:structuredClone(remote.history??[]),portfolios:structuredClone(remote.portfolios??{}),indicatorSettings:structuredClone(remote.indicatorSettings??[]),templates:structuredClone(remote.templates??[]),drawings:structuredClone(remote.drawings??{}),phoneDrawings:structuredClone(remote.drawings??{}),bookmarkGroups:structuredClone(remote.bookmarkGroups??state.bookmarkGroups??{}),theme:settings.theme??defaults.theme,poll:settings.poll??defaults.poll,color:settings.color??defaults.color,modifiedAt:Number(at)};
 }
+// The first link with a PC used to replace the phone's list without asking. What each side has that the other does not;
+// null = nothing on the phone would be lost (its list was never edited, or the PC has all of it), so there is nothing to ask.
+export function firstClash(state,payload){
+ if(!(Number(state.modifiedAt)>0)||!Array.isArray(payload?.watch?.items))return null;
+ const id=w=>w.provider+':'+w.symbol,mine=normalizeWatch((state.watch||[]).filter(w=>w.provider!=='csv'&&w.provider!=='demo')),theirs=normalizeWatch(payload.watch.items);
+ const a=new Set(mine.map(id)),b=new Set(theirs.map(id)),phoneOnly=mine.filter(w=>!b.has(id(w))),pcOnly=theirs.filter(w=>!a.has(id(w)));
+ // settings kept on the PC for a phone replace the alerts and drawings here when they are newer
+ const shared=!!payload.mobile&&Number(payload.mobileAt)>Number(state.modifiedAt)&&!!((state.alerts||[]).length||(state.drawAlerts||[]).length||Object.values(state.phoneDrawings||{}).some(l=>l?.length));
+ return phoneOnly.length||shared?{phoneOnly,pcOnly,phone:mine.length,pc:theirs.length,shared}:null;
+}
+/** The phone's list after 'phone' (as it is) or 'both' (what only the PC has goes to the end). */
+export function firstWatch(watch,items,choice){
+ if(choice!=='both')return watch;
+ const id=w=>w.provider+':'+w.symbol,have=new Set(watch.map(id));return [...watch,...normalizeWatch(items).filter(w=>!have.has(id(w)))];
+}

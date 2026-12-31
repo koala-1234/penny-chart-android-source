@@ -193,8 +193,11 @@ export function installAccountSync(root,app){
   if(c.kind==='alerts')return [v.title,num(v.source?.price),v.interval].filter(x=>x!=null&&x!=='').join(' · ');
   return JSON.stringify(v).slice(0,160);
  }
+ // a new collision opens the chooser by itself, once: after "later" it waits behind the button until something else collides
+ const asked=new Set(),mark=c=>[c.kind,c.key,M.canon(c.mine??null),M.canon(c.theirs??null)].join('|');
+ function popup(){if(!conflicts.some(c=>!asked.has(mark(c)))||busy||!app.active()||app.drawing()||document.querySelector('dialog[open]'))return;ask();}
  function ask(){
-  const list=conflicts;if(!list.length)return;
+  const list=conflicts;if(!list.length)return;for(const c of list)asked.add(mark(c));
   app.sheet(tr('askTitle'),'<div class="acct-ask"></div>',host=>{
    const picks=list.map(c=>({kind:c.kind,key:c.key,pick:null})),rows=el('div',{className:'acct-ask-list'}),save=el('button',{type:'button',id:'acctSave',className:'primary wide',textContent:tr('save'),disabled:true,onclick:()=>{app.closeSheet();void settle(picks);}});
    list.forEach((c,i)=>{const side=(name,v,title)=>{const r=el('input',{type:'radio',name:'acct-pick-'+i,value:name});r.onchange=()=>{picks[i].pick=name;save.disabled=picks.some(p=>!p.pick);};return el('label',{},r,el('span',{},el('b',{textContent:title}),el('small',{textContent:sideText(c,v)})));};
@@ -208,7 +211,7 @@ export function installAccountSync(root,app){
  // ---------- start ----------
  paint();
  void accountCall('status').then(async s=>{acct=s;if(s.signedIn){await openStore();setTimeout(()=>void sync(),4000);}paint();}).catch(()=>{});
- setInterval(check,5000);
+ setInterval(()=>{check();popup();},5000);
  return {paint,sync,login,logout,settle,take,devices,
   resumed:()=>{if(acct.signedIn&&Date.now()-lastPull>60000&&Date.now()>nextTry)void sync();},
   // the QR link brings the PC's drawings as a locked copy: one that the account keeps in step is not drawn a second time

@@ -83,3 +83,6 @@ input[type=checkbox].switch:disabled{opacity:.45}
 .acct-ask-item label:has(input:checked){border-color:var(--accent)}
 .acct-ask-item label span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
 .acct-ask-item input[type=radio]{width:20px;height:20px;flex:0 0 auto}
+/* First link with a PC (app.mjs askFirst) */
+.first-ask{width:min(92vw,420px);max-height:86vh;overflow:auto;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel,#171717);color:inherit}
+.first-ask::backdrop{background:rgba(0,0,0,.6)}.first-ask h2{margin:0 0 8px;font-size:17px}.first-ask p{margin:8px 0}.first-ask small{display:block;margin-top:2px;overflow-wrap:anywhere}.first-ask button{margin:8px 0 0;min-height:44px}
