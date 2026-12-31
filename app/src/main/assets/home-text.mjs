@@ -7,10 +7,10 @@ export const homeLocale=()=>homeLang()==='en'?'en-US':'ko-KR';
 export const t=(key,vars={})=>String(TEXT[homeLang()][key]??TEXT.ko[key]??key).replace(/\{(\w+)\}/g,(m,k)=>vars[k]??m);
 export const TEXT={ko:{
  "home.ask":"{name} 차트로 갈까요?",
- "home.askNote":"일봉 차트가 열립니다. 페니시그널은 아래 메뉴에서 다시 열 수 있습니다.",
+ "home.askNote":"일봉 차트가 열립니다. 레이더는 아래 메뉴에서 다시 열 수 있습니다.",
  "home.askGo":"차트로 가기",
  "home.askCancel":"취소",
- "home.title":"페니시그널",
+ "home.title":"레이더",
  "home.rule":"페니차트가 직접 보내는 시그널입니다. 카드를 누르면 일봉 차트가 열립니다.",
  "home.refresh":"새로고침",
  "home.byAi":"판단한 AI: {model} · 올림: {who}",
@@ -195,7 +195,7 @@ export const TEXT={ko:{
  "home.vs60":"60일 시장 대비",
  "home.disclaimer":"정해 둔 조건이 충족됐다는 정보이며 개인별 투자 조언이 아닙니다. 투자 판단과 책임은 본인에게 있습니다.",
  "home.start":"시작 화면",
- "home.start.home":"페니시그널",
+ "home.start.home":"레이더",
  "home.start.chart":"차트",
  "home.start.last":"마지막에 보던 화면",
  "home.code.breakout":"돌파 진입",
@@ -203,10 +203,10 @@ export const TEXT={ko:{
  "home.code.setup":"돌파 준비"
 },en:{
  "home.ask":"Go to the {name} chart?",
- "home.askNote":"The daily chart opens. Penny Signals in the menu below brings you back.",
+ "home.askNote":"The daily chart opens. Radar in the menu below brings you back.",
  "home.askGo":"Go to chart",
  "home.askCancel":"Cancel",
- "home.title":"Penny Signals",
+ "home.title":"Radar",
  "home.rule":"Signals sent by Penny Chart. Select a card to open its daily chart.",
  "home.refresh":"Refresh",
  "home.byAi":"Judged by: {model} · Published by: {who}",
@@ -391,7 +391,7 @@ export const TEXT={ko:{
  "home.vs60":"60 days vs market",
  "home.disclaimer":"Information that set conditions were met, not personal investment advice. Investment decisions are your own.",
  "home.start":"Start screen",
- "home.start.home":"Penny Signals",
+ "home.start.home":"Radar",
  "home.start.chart":"Charts",
  "home.start.last":"Last screen used",
  "home.code.breakout":"Breakout entry",
