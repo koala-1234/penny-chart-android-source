@@ -1,8 +1,12 @@
 /* 2.9.0 Home tab. Colours come from the theme variables (pc-theme.css / light-theme.css); rises and falls follow the user's colour setting. */
 #homeView{--setup:#f2c14e;--m20:#6fa8ff;--m50:#b48cf2;padding:16px 14px 24px}
 #homeView .is-short{--setup:#ff8f4a}
-body.light #homeView{--setup:#8a5f00;--m20:#2563c9;--m50:#7b4bc4}
-body.light #homeView .is-short{--setup:#b4480a}
+body.light #homeView{--setup:#e07b00;--m20:#2563c9;--m50:#7b4bc4}
+body.light #homeView .is-short{--setup:#d9480f}
+#homeView{--live:#7db0ff}
+body.light #homeView{--live:#1c5fd0}
+/* Stages: a solid colour with white text and an icon, contrast 4.5 or more in both looks (Apple HIG: never colour alone) */
+.home-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
 .home-page{max-width:900px;margin:0 auto}
 #homeView :is(h1,h2,h3,p){margin:0}
 #homeView h1{font-size:24px;letter-spacing:-.6px}
@@ -15,8 +19,8 @@ body.light #homeView .is-short{--setup:#b4480a}
 .home-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
 .home-status{flex:1;min-width:0;color:var(--tx-mut);font-size:13px;font-variant-numeric:tabular-nums}
 #homeView .home-act{min-height:44px;padding:0 14px;font-size:13px;border:1px solid var(--line-hi);border-radius:10px;background:var(--ink-3)}
-#homeView .home-notice{margin-top:12px;padding:12px 14px;border:1px solid var(--setup);border-radius:10px;font-size:13px;line-height:1.65;word-break:keep-all;color:var(--tx)}
-.home-notice b{color:var(--setup)}
+#homeView .home-notice{margin-top:12px;padding:12px 14px;border:1px solid var(--line-hi);border-radius:10px;background:var(--ink-2);font-size:13px;line-height:1.65;word-break:keep-all;color:var(--tx)}
+.home-notice b{color:var(--tx)}.home-notice .home-icon{margin-right:5px}
 .home-times{display:block;margin-top:6px}
 .home-markets{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:14px;padding:4px 0;border-block:1px solid var(--line)}
 .home-market{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:baseline;align-content:center;text-align:left;font-variant-numeric:tabular-nums}
@@ -50,7 +54,7 @@ body.light #homeView .is-short{--setup:#b4480a}
 .home-setup-price{display:flex;flex-direction:column;align-items:flex-end;font-size:14px;font-variant-numeric:tabular-nums}
 .home-grade{font-size:13px;font-weight:700}
 .home-state{font-size:16px}
-.home-setup .home-state{color:var(--setup)}
+.home-setup .home-state{color:var(--tx)}
 #homeView .home-star{position:absolute;top:8px;right:4px;width:44px;height:44px;font-size:23px;line-height:44px;text-align:center;color:var(--tx-mut);-webkit-touch-callout:none;user-select:none}
 #homeView .home-star.on{color:#f5c542}
 body.light #homeView .home-star.on{color:#80600b}
@@ -81,22 +85,23 @@ body.light #homeView .home-star.on{color:#80600b}
 .home-new{padding:2px 7px;border-radius:5px;background:var(--tx);color:var(--ink-1);font-size:11px;font-weight:700;white-space:nowrap}
 .home-live{padding:1px 7px;border:1px solid var(--line-hi);border-radius:5px;font-size:11px;font-weight:700;white-space:nowrap}
 #homeView h2 .home-live{vertical-align:2px}
-.home-flow-state{padding:2px 8px;border:1px solid var(--line-hi);border-radius:5px;font-size:12px;white-space:nowrap;color:var(--tx-mut)}
-.home-flow-state.is-ready{border-color:var(--setup);color:var(--setup);font-weight:700}
+.home-flow-state{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--line-hi);border-radius:5px;font-size:12px;white-space:nowrap;color:var(--tx-mut)}
+.home-flow-state.is-ready{border-color:var(--live);color:var(--live);font-weight:700}
 .home-setup-tabs{display:flex;flex-wrap:wrap;gap:6px}
 .home-theme{margin-top:24px;padding-top:18px;border-top:1px solid var(--line-hi)}
 #homeView .home-theme h3{margin:0;font-size:17px;line-height:1.4;color:var(--tx);word-break:keep-all}
 .home-flow-head{display:grid;justify-items:start;gap:8px}
-.home-stage{padding:3px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:700;color:var(--tx-mut)}
-.home-stage:is(.is-confirm,.is-spread){color:var(--setup)}
-.home-stage.is-confirm{background:var(--setup);border-color:var(--setup);color:var(--ink-0)}
-.home-stage:is(.is-hot,.is-fade){border-style:dashed}
+.home-stage{display:inline-flex;align-items:center;gap:5px;padding:4px 11px 4px 9px;border-radius:999px;font-size:14px;font-weight:700;line-height:1.35;white-space:nowrap;background:#5e5e66;color:#fff}
+.home-stage.is-latent{background:#5b4fd6}
+.home-stage.is-confirm{background:#1c66e0}
+.home-stage.is-spread{background:#0a7a85}
+.home-stage.is-hot{background:#d6283c}
 #homeView .home-flow-view{margin-top:12px;font-size:15px;line-height:1.65;word-break:keep-all}
 .home-chain{display:grid;gap:20px;margin:14px 0 0;padding:0;list-style:none;font-size:14px}
 .home-chain li{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-hi);border-radius:10px;background:var(--ink-3);word-break:keep-all;line-height:1.45}
-.home-chain li small{flex:none}
-.home-chain li.is-seen{border-color:var(--setup)}
-#homeView .home-chain li.is-seen small{color:var(--setup)}
+.home-chain li small{flex:none;display:flex;align-items:center;gap:4px}
+.home-chain li.is-seen{border-color:var(--live)}
+#homeView .home-chain li.is-seen small{color:var(--live);font-weight:600}
 .home-chain li.is-ahead{border-style:dashed;background:none}
 .home-chain li:not(:last-child)::after{content:"\2193";position:absolute;left:50%;bottom:-20px;height:20px;line-height:20px;transform:translateX(-50%);color:var(--tx-mut)}
 .home-groups{display:grid;gap:4px;margin-top:12px;font-size:13px;line-height:1.55;color:var(--tx-mut)}

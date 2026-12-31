@@ -14,6 +14,10 @@ export const STARTS=['home','chart','last'];
 export const startScreen=()=>{const v=read(START_KEY,'home');return STARTS.includes(v)?v:'home';};
 export const setStartScreen=v=>write(START_KEY,STARTS.includes(v)?v:'home');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+// Icons of the Radar, drawn for this app: the shape carries the meaning together with the colour and the word
+const ICONS={latent:'M12 21v-9M12 14C12 9.5 9 7 4 7c0 5 3 7 8 7M12 12c0-4.5 3-8 8-8 0 5.5-3 8-8 8',confirm:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12.300l2.8 2.700L16 9.5',spread:'M12 14.500a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5M7.8 7.800a6 6 0 0 0 0 8.400M16.2 7.800a6 6 0 0 1 0 8.400M4.9 4.900a10 10 0 0 0 0 14.200M19.1 4.900a10 10 0 0 1 0 14.2',hot:'M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 .8-3.5 2-4.5.2 1.5.8 2.3 1.7 2.700C9.8 9 10.5 5.5 12 3',fade:'M3 7l6 6 4-4 8 8M21 11.500V17h-5.5',seen:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12.300l2.8 2.700L16 9.5',growing:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3.5 2',ahead:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12h.01M12 12h.01M16 12h.01',ready:'M6 21V4M6 5h12l-3 4 3 4H6',wait:'M7 3h10M7 21h10M8 3v3.500L12 12l4-5.500V3M8 21v-3.500L12 12l4 5.500V21',notice:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 11v5M12 8h.01'};
+const icon=name=>{const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','home-icon');s.setAttribute('aria-hidden','true');p.setAttribute('d',ICONS[name]||ICONS.notice);s.append(p);return s;};
+const marked=(e,name)=>{e.prepend(icon(name));return e;};
 const button=(cls,text,run)=>{const b=el('button',cls,text);b.type='button';b.onclick=run;return b;};
 export const isKr=s=>/^\d[0-9A-Z]{5}$/.test(s)||s==='KOSPI'||s==='KOSDAQ';
 const price=(v,s)=>Number(v).toLocaleString(homeLocale(),/^\d/.test(s)?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -128,7 +132,7 @@ export function installHome(app){
  // the experimental list: AI picked it from overseas news, the publisher's code checked it. Always apart from the setups
  function newsCard(i,theme){
   const name=nameOf(i.symbol,i.name),shape=newsShapes(data,i,short),pick=(short?'risk|':'news|')+i.symbol,s=shape.list.find(x=>x.code===chosen.get(pick))||shape.list[0],box=el('article','home-card home-setup'),main=button('home-setup-open',undefined,()=>open(i.symbol,name)),f=facts(),move=changeOf(i);box.dataset.symbol=i.symbol;main.setAttribute('aria-label',t('home.openChart',{name}));
-  main.append(cardTop(i.symbol,name,i.state&&!i.risen&&el('span','home-flow-state is-'+i.state,t('home.state.'+i.state)),i.risen&&el('span','home-live',K('home.newsRisen','home.risksFallen'))));
+  main.append(cardTop(i.symbol,name,i.state&&!i.risen&&marked(el('span','home-flow-state is-'+i.state,t('home.state.'+i.state)),i.state),i.risen&&el('span','home-live',K('home.newsRisen','home.risksFallen'))));
   if(newsItems(data,!short).some(x=>x.item.symbol===i.symbol))main.append(el('p','home-note',K('home.alsoRisk','home.alsoGood')));if(i.risen)main.append(el('p','home-note',K('home.newsRisenIs','home.risksFallenIs')));
   if(theme)main.append(el('p','home-card-theme',words(theme.title)));main.append(el('p','home-reasons',words(i.reason)));if(i.note)main.append(el('p','home-flow-note',words(i.note)));
   if(s){main.append(el('strong','home-state',stateName(s.code)));if(words(s.note))main.append(el('p','home-reasons',words(s.note)));}
@@ -145,10 +149,10 @@ export function installHome(app){
   if(!list.length)sec.append(el('p','home-muted',K('home.bothNone','home.riskBothNone')));for(const {item,theme} of list)cards.append(newsCard(item,theme));sec.append(cards);return sec;
  }
  const sources=(x,time)=>{const src=el('p','home-muted home-sources',t('home.newsPicked',{time:time(x.at)}));for(const s of x.sources)src.append(' ',button('home-source',s.name+' ↗',()=>app.openWeb(s.url)));return src;};
- const chain=x=>{const steps=el('ol','home-chain');steps.setAttribute('aria-label',t('home.chain'));for(const c of x.chain){const li=el('li',c.state?'is-'+c.state:'');li.append(el('span','',words(c)));if(c.state)li.append(el('small','',t('home.link.'+c.state)));steps.append(li);}return steps;};
+ const chain=x=>{const steps=el('ol','home-chain');steps.setAttribute('aria-label',t('home.chain'));for(const c of x.chain){const li=el('li',c.state?'is-'+c.state:'');li.append(el('span','',words(c)));if(c.state)li.append(marked(el('small','',t('home.link.'+c.state)),c.state));steps.append(li);}return steps;};
  // one flow: what is happening now, the chain, both groups, then its stocks. The reasoning opens on demand
  function flowBox(x,time){
-  const box=el('article','home-theme home-flow'),head=el('div','home-flow-head');head.append(el('span','home-stage is-'+x.stage,t('home.stage.'+x.stage)),el('h3','',words(x.title)),el('small','home-muted',t('home.stageIs.'+x.stage)+' · '+t('home.flowSince',{date:new Date(x.since).toLocaleDateString(homeLocale(),{month:'long',day:'numeric'})})));box.append(head);
+  const box=el('article','home-theme home-flow'),head=el('div','home-flow-head');head.append(marked(el('span','home-stage is-'+x.stage,t('home.stage.'+x.stage)),x.stage),el('h3','',words(x.title)),el('small','home-muted',t('home.stageIs.'+x.stage)+' · '+t('home.flowSince',{date:new Date(x.since).toLocaleDateString(homeLocale(),{month:'long',day:'numeric'})})));box.append(head);
   if(x.view)box.append(el('p','home-flow-view',words(x.view)));if(x.chain)box.append(chain(x));
   const sides=el('div','home-groups');for(const [k,label] of [['up','home.groupUp'],['down','home.groupDown']]){const g=x.groups[k];if(!g)continue;const p=el('p');p.append(el('b','',t(label)),' ',t('home.groupIs',{n:g.n,above:g.above50,ex20:g.ex20===null?'—':points(g.ex20),ex60:g.ex60===null?'—':points(g.ex60),vol:g.vol??'—'}));sides.append(p);}box.append(sides);
   const det=el('details','home-flow-more');det.open=opened.has(x.flow);det.ontoggle=()=>det.open?opened.add(x.flow):opened.delete(x.flow);det.append(el('summary','',t('home.flowMore')),el('p','home-why',words(x.why)));for(const k of ['when','signs','doubt'])if(x[k])det.append(el('p','home-muted home-doubt',t('home.'+k,{text:words(x[k])})));det.append(sources(x,time));
@@ -174,7 +178,7 @@ export function installHome(app){
   const again=button('home-act',t('home.refresh'),()=>void refresh(true));again.disabled=loading;const other=homeLang()==='en'?'ko':'en',lang=button('home-act',other==='en'?'English':'한국어',()=>{setHomeLang(other);paint();});lang.lang=other;
   const alerts=el('label','home-alerts'),box=el('input');box.type='checkbox';box.checked=read(ALERT_KEY,'on')==='on';box.onchange=()=>write(ALERT_KEY,box.checked?'on':'off');alerts.append(box,t('home.alerts'));
   const actions=el('div','home-actions');actions.append(status,again,lang);header.append(title,actions);
-  const notice=el('p','home-notice');notice.setAttribute('role','note');notice.append(el('b','',t('home.noticeTitle')),' ',t('home.notice'),el('span','home-times',t('home.times')));page.append(header,notice);
+  const notice=el('p','home-notice');notice.setAttribute('role','note');notice.append(marked(el('b','',t('home.noticeTitle')),'notice'),' ',t('home.notice'),el('span','home-times',t('home.times')));page.append(header,notice);
   if(markets.length){const line=el('div','home-markets');for(const m of markets){const b=button('home-market',undefined,()=>open(m.symbol,m.name));b.append(el('span','',m.name),el('b','',price(m.close,'')),el('i',tone(m.change),signed(m.change)));line.append(b);}
    const day=k=>markets.find(m=>isKr(m.symbol)===k)?.date,basis=[[day(true),'home.kr'],[day(false),'home.us']].filter(x=>x[0]).map(([d,k])=>t(k)+' '+d).join(' · ');page.append(line,el('p','home-muted home-basis',t('home.basis',{dates:basis})));}
   if(failed)page.append(el('p','home-error',t(data?'home.offlineCached':'home.offline')));
