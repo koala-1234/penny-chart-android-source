@@ -14,7 +14,7 @@ export const LEVELS={
 };
 import {downloadSleep as sleep} from './download-delay.mjs';
 const staleMs=iv=>Math.min(6*3600e3,Math.max(60e3,SEC[iv]*500));
-// 증시나침반이 읽는 일봉: 판정 지수·VIX와 미국 11개 섹터 ETF를 가장 먼저 받는다
+// 나침반이 읽는 일봉: 판정 지수·VIX와 미국 11개 섹터 ETF를 가장 먼저 받는다
 const COMPASS_FIRST='SPY QQQ IWM VIX XLB XLC XLE XLF XLI XLK XLP XLRE XLU XLV XLY'.split(' ');
 const POPULAR_KR='005930 000660 373220 207940 005380 000270 068270 105560 035420 035720 005490 006400 051910 055550 012330 028260 086790 032830 015760 009150 066570 034020 247540 086520 196170 323410 329180 000810 003550 096770 017670 030200 316140 010130 011200 009540 042660 267260 352820 259960 090430 018260 034730 010950 033780 003670 011170 004020 128940 138040'.split(' ');
 // which (symbol, interval) pairs already hold enough candles, remembered between runs so the bar shows the whole job, not just this run

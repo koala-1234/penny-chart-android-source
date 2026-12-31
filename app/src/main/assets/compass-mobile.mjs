@@ -30,7 +30,7 @@ export function installCompass(host){
    market=initMarketState(host.querySelector('#mobileMarket'),{request:compassRequest,packs});
    rotation=initSectorTable({request:compassRequest,host:host.querySelector('#mobileRotation')});
    // Describe this implementation's actual phone store, rather than the desktop aggregation path.
-   const notes=host.querySelector('.market-notes');for(const p of notes.querySelectorAll('p'))if(p.textContent.startsWith('로컬 일봉을 먼저'))p.textContent='Yahoo·토스·Alpaca가 공용 차트 저장소에 모은 일봉으로 분석합니다. 증시나침반에서는 별도 차트 조회나 재다운로드를 하지 않습니다. 저장 자료가 부족하면 자료 부족으로 표시합니다.';
+   const notes=host.querySelector('.market-notes');for(const p of notes.querySelectorAll('p'))if(p.textContent.startsWith('로컬 일봉을 먼저'))p.textContent='Yahoo·토스·Alpaca가 공용 차트 저장소에 모은 일봉으로 분석합니다. 나침반에서는 별도 차트 조회나 재다운로드를 하지 않습니다. 저장 자료가 부족하면 자료 부족으로 표시합니다.';
    const help=host.querySelector('#compassHelp');
    for(const node of host.querySelectorAll('.market-notes > p,.market-index-card > small,.market-heading p,.market-reason,.market-rule-help'))help.append(node);
    host.querySelector('.market-notes')?.remove();

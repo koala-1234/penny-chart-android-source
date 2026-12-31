@@ -86,7 +86,8 @@ export function installHome(app){
  }
 
  // ---- cards ----
- const open=(symbol,name)=>void app.open({symbol,name,provider:'pc',tags:[]});
+ // a tap on a card asks first, like the PC version
+ const open=(symbol,name)=>app.sheet(t('home.ask',{name}),'<div class="home-ask"></div>',box=>{const go=button('home-ask-go',t('home.askGo'),()=>{app.closeSheet();void app.open({symbol,name,provider:'pc',tags:[]});}),row=el('div','home-ask-row');row.append(button('',t('home.askCancel'),()=>app.closeSheet()),go);box.querySelector('.home-ask').append(el('p','',t('home.askNote')),row);go.focus();});
  const facts=()=>{const box=el('div','home-card-facts');box.add=(k,v,c)=>{const d=el('div');d.append(el('small','',k),el('span',c,v));box.append(d);};return box;};
  function cardTop(symbol,name,...tags){const top=el('div','home-card-top'),who=el('div','home-card-name'),logo=el('span','home-logo-slot');logo.innerHTML=app.logo({symbol,name,provider:'pc'});who.append(el('b','',name),el('small','',symbol));top.append(logo,who,...tags.filter(Boolean));return top;}
  function card(s){

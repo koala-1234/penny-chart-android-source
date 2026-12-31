@@ -17,7 +17,7 @@ android {
         applicationId = if (pennyVerification) "com.penny.chart.verify" else if (pennyStandalone) "com.penny.chart.independent" else "com.penny.chart"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20870
+        versionCode = 20871
         versionName = "2.9.0"
         // The relay server between a phone and a PC outside the same Wi-Fi. Empty = no relay in this build.
         buildConfigField("String", "RELAY_URL", "\"${pennyRelay}\"")

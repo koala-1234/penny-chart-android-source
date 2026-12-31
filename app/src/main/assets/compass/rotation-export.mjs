@@ -1,6 +1,6 @@
 import {rotationView} from './rotation-view.mjs';
 export function rotationExport(result,{tail=12,hidden=[],period='daily',endDate,range=252,exportedAt=new Date().toISOString()}={}){
- if(!result?.data?.SPY?.length)throw Error('먼저 증시나침반 자료를 조회하세요.');
+ if(!result?.data?.SPY?.length)throw Error('먼저 나침반 자료를 조회하세요.');
  const view=rotationView(result,{tail,hidden,period,endDate,range});const sectors=view.rows.map(({allValues,...s})=>s);
  return {schema:'penny.campus.v2',exportedAt,asOf:view.asOf,provider:result.provider,benchmark:'SPY',parameters:{window:20,momentum:5,tail,period,range,adjusted:true,excludeCurrentNewYorkDate:true,excludeIncompleteWeek:period==='weekly',before:result.before||null},formula:{strength:'100 * (ETF / SPY) / SMA20(ETF / SPY)',momentum:'100 * strength / strength_5_periods_ago'},status:structuredClone(result.status),rawDailyCloses:structuredClone(result.data),periodCloses:view.data,sectors};
 }

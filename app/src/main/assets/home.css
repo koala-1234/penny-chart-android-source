@@ -120,3 +120,5 @@ body.light #homeView .home-star.on{color:#80600b}
 .bottom-nav .home-dot{position:absolute;margin:-26px 0 0 26px;width:7px;height:7px;border-radius:50%;background:var(--up)}
 .bottom-nav .home-dot[hidden]{display:none}
 @media(max-width:359px){.home-card-facts{grid-template-columns:1fr 1fr}}
+.home-ask p{margin:0 0 16px;font-size:14px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.home-ask-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.home-ask-row button{min-height:48px;border-radius:12px;background:var(--ink-4);font-weight:650}.home-ask-row .home-ask-go{background:var(--accent);color:var(--accentText)}

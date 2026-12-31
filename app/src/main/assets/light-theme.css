@@ -44,7 +44,7 @@ body.light :is(.tgl,input[type=checkbox].switch)::after{background:#fff;box-shad
 body.light :is(.tgl[aria-checked=true],input[type=checkbox].switch:checked){background:#2e8a43!important;box-shadow:none}
 body.light .syncpill.ok .sdot{box-shadow:none}
 
-/* 증시나침반 (compass-mobile.css) */
+/* 나침반 (compass-mobile.css) */
 body.light #compassView{color:#26231d}
 body.light .compass-title-footer{border-top-color:#ddd3bd}
 body.light :is(.market-overview>section,.market-metric-grid>section,.market-glance,.rotation-navigator,#compassView details,.compass-sentiment){background:#fdfaf3;border-color:#ddd3bd}
