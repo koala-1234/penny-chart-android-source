@@ -153,3 +153,35 @@ export function alertsWrite(e,links,state,{newId=()=>crypto.randomUUID(),nameOf=
  const kept=new Set(Object.values(next).map(l=>l.id)),stay=(prefix,a)=>{const id=prefix+a.id,r=byId.get(id);return kept.has(id)||!was.has(id)&&!(r&&r.on);};
  return {alerts:[...price,...state.alerts.filter(a=>stay('a:',a))],drawAlerts:[...draw,...state.drawAlerts.filter(a=>stay('d:',a))],links:next};
 }
+
+// ---------- theme and options: the ones the phone has too. Everything else in the account's map stays as it came ----------
+const flag=k=>({get:s=>s[k]===undefined?undefined:s[k]?'1':'0',set:(s,v)=>{s[k]=v!=='0';}});
+const OPTIONS={style:{get:s=>s.theme==='light'?'light':'dark',set:(s,v)=>{s.theme=v==='light'?'light':'dark';},first:'dark'},
+ 'desktop.chart.tradeMarks.v1':flag('tradeMarks'),'desktop.chart.rangeExtremes.v1':flag('rangeExtremes'),'desktop.drawAlerts.button.v2':flag('drawAlertButton'),
+ 'desktop.chart.tradeMarks.style.v1':{get:s=>s.tradeMarkStyle,set:(s,v)=>{s.tradeMarkStyle=v==='arrows'?'arrows':'letters';}}};
+const FIRST={'desktop.chart.tradeMarks.v1':'1','desktop.chart.rangeExtremes.v1':'1','desktop.chart.tradeMarks.style.v1':'letters','desktop.drawAlerts.button.v2':'0'}; // what a new phone starts with
+const STORED=['penny.ui.startScreen.v1','desk.setupConfig.v1','desktop.compass.marketRules.v1','desktop.compass.smoothing.v1','penny.calloutLabels'];
+const parsed=raw=>{if(raw===null||raw===undefined)return undefined;try{const v=JSON.parse(raw);return v&&typeof v==='object'?v:raw;}catch{return raw;}};
+// what the phone holds now, without what nobody has touched yet (known: the keys both sides already agreed on)
+function optionsHere(state,storage,known){
+ const e={};
+ for(const [k,o] of Object.entries(OPTIONS)){const v=o.get(state);if(v!==undefined&&(Object.hasOwn(known,k)||v!==(o.first??FIRST[k])))e[k]=v;}
+ for(const k of STORED){const v=parsed(storage.getItem(k));if(v!==undefined&&!hasSecretKeys(v))e[k]=v;}
+ return e;
+}
+// entries: the map last put on this phone; links: {key: how the phone showed it then}
+export function optionsRead(entries,links,state,storage){
+ const e={...entries},here=optionsHere(state,storage,e);
+ for(const k of [...Object.keys(OPTIONS),...STORED]){
+  if(Object.hasOwn(e,k)&&canon(here[k]??null)===(links||{})[k])continue; // untouched since
+  if(here[k]===undefined)delete e[k];else e[k]=here[k];
+ }
+ return e;
+}
+export function optionsWrite(e,state,storage){
+ const before=canon([Object.values(OPTIONS).map(o=>o.get(state)??null),STORED.map(k=>storage.getItem(k))]),links={};
+ for(const [k,o] of Object.entries(OPTIONS))if(Object.hasOwn(e,k))o.set(state,e[k]);
+ for(const k of STORED)if(Object.hasOwn(e,k)&&canon(parsed(storage.getItem(k))??null)!==canon(e[k]))storage.setItem(k,typeof e[k]==='string'?e[k]:JSON.stringify(e[k]));
+ const here=optionsHere(state,storage,e);for(const k of [...Object.keys(OPTIONS),...STORED])if(Object.hasOwn(e,k))links[k]=canon(here[k]??null);
+ return {links,changed:before!==canon([Object.values(OPTIONS).map(o=>o.get(state)??null),STORED.map(k=>storage.getItem(k))])};
+}

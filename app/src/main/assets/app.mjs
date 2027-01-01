@@ -951,7 +951,7 @@ pm('pc:boot');restoreQuotes();applyTheme();renderWatch();renderHeader();renderAl
   notify:(title,text)=>{try{PennyNativeOr()?.notifyPrice?.(title,text);}catch{}},openWeb:url=>{try{PennyNativeOr()?.openWeb?.(url);}catch{}}});
 }
 account=installAccountSync($('#setAcct'),{state:()=>state,save,active:()=>active,drawing:()=>drawingUiOpen,chartState:()=>chart?.getState?.()||null,nameOf:symbolNameOf,sheet,closeSheet:()=>$('#sheet').close(),toast,openWeb:url=>PennyNativeOr()?.openWeb?.(url),tookIndicators:()=>setIndicators(),
- changed:(kind,charts)=>{if(kind==='watch'){renderWatch();renderHeader();void updateQuotes();}if(kind==='drawings'&&charts.includes(drawingKey())){applyDrawings();paintAlertLines();}if(kind==='alerts'){renderAlerts();paintAlertLines();}}});
+ changed:(kind,charts)=>{if(kind==='watch'){renderWatch();renderHeader();void updateQuotes();}if(kind==='drawings'&&charts.includes(drawingKey())){applyDrawings();paintAlertLines();}if(kind==='alerts'){renderAlerts();paintAlertLines();}if(kind==='options'){applyTheme();refreshRangeExtremes();executionMarks.refresh();paintDrawingTools();renderSettings();}}});
 {const first=startScreen(),views=['home','watch','chart','compass','alerts','settings'];navigate(first==='last'&&views.includes(state.view)?state.view:first==='chart'?'chart':'home');}
 home.start();void reload(true);void updateQuotes();startPoll();markets().then(up=>{universe=[...up,...SEED.filter(x=>x.provider==='binance')];}).catch(()=>{});
 

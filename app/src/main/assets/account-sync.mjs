@@ -13,9 +13,9 @@ import {homeLocale} from './home-text.mjs';
 import {startScreen,setStartScreen} from './home.mjs';
 import {tr} from './account-text.mjs';
 
-const LIMIT=512*1024,PULL_MS=5*60000,OFF_KEY='penny.account.off.v1',JOIN='https://penny-chart.dorytossy.workers.dev/app/';
+const LIMIT=512*1024,PULL_MS=5*60000,OFF_KEY='penny.account.off.v1';
 // drawings before alerts: an alert on a drawing needs its drawing
-export const KINDS=['watch','drawings','alerts','indicators','layout-phone'];
+export const KINDS=['watch','drawings','alerts','indicators','options','layout-phone'];
 const LAYOUT=['type','priceScale','interval','theme','color','tradeMarks','tradeMarkStyle','rangeExtremes','sessionView','sessionStyle','drawAlertButton','flowInfo'];
 const macro=new Set(MACRO.map(m=>m[0])),isMacro=s=>macro.has(s);
 let market=null;const listed=s=>market?.get(s)||''; // KOSPI or KOSDAQ, from the search list; loaded only for a signed-in phone
@@ -59,6 +59,7 @@ export function installAccountSync(root,app){
   if(kind==='watch')return P.watchRead(entries,links,s,{isMacro,far});
   if(kind==='drawings')return P.drawingsRead(entries,links,s.phoneDrawings,{isMacro,listed,far});
   if(kind==='alerts')return P.alertsRead(entries,links,s,{isMacro,listed,far});
+  if(kind==='options')return P.optionsRead(entries,links,s,localStorage);
   const own=ownCopy(kind,makers[kind]);return own?{...entries,['_dev|'+store.device]:own}:{...entries}; // everything else in it belongs to the PCs
  }
  function apply(kind,e){
@@ -68,6 +69,7 @@ export function installAccountSync(root,app){
    const known=Object.keys(store.known);if(known.length>4000)for(const k of known.slice(0,known.length-4000))delete store.known[k];
    const charts=[...new Set([...Object.keys(was),...Object.keys(r.phoneDrawings)])].filter(k=>M.canon(was[k]||[])!==M.canon(r.phoneDrawings[k]||[]));
    if(charts.length){s.phoneDrawings=r.phoneDrawings;app.save();app.changed('drawings',charts);}}
+  if(kind==='options'){const r=P.optionsWrite(e,s,localStorage);store.links.options=r.links;if(r.changed){app.save();app.changed('options');}}
   if(kind==='alerts'){const r=P.alertsWrite(e,store.links.alerts,s,{nameOf:app.nameOf});store.links.alerts=r.links;if(M.canon([s.alerts,s.drawAlerts])!==M.canon([r.alerts,r.drawAlerts])){s.alerts=r.alerts;s.drawAlerts=r.drawAlerts;app.save();app.changed('alerts');}}
  }
 
@@ -168,7 +170,7 @@ export function installAccountSync(root,app){
  const box=el('div',{className:'syncbox off',id:'acctStatus'},el('i',{className:'sdot'}),el('span',{id:'acctText'})),head=el('h2'),body=el('div',{id:'acctBody'});root.append(head,box,body,msg);
  function signedOut(){
   const id=el('input',{type:'text',id:'acctId',autocomplete:'username',autocapitalize:'none',spellcheck:false,maxLength:20,value:acct.id||''}),pw=el('input',{type:'password',id:'acctPw',autocomplete:'current-password',maxLength:128}),go=el('button',{type:'submit',id:'acctGo',className:'primary wide',textContent:tr('login')});
-  const form=el('form',{id:'acctForm'},el('label',{className:'field'},el('span',{textContent:tr('id')}),id),el('label',{className:'field'},el('span',{textContent:tr('pw')}),pw),el('div',{className:'acct-row'},go,el('button',{type:'button',id:'acctJoin',className:'secondary wide',textContent:tr('join'),onclick:()=>app.openWeb(JOIN)})));
+  const form=el('form',{id:'acctForm'},el('label',{className:'field'},el('span',{textContent:tr('id')}),id),el('label',{className:'field'},el('span',{textContent:tr('pw')}),pw),el('div',{className:'acct-row'},go));
   form.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;go.disabled=true;tell(tr('logging'));try{const s=await login(id.value.trim(),pw.value);tell(s.termsNeeded?tr('terms'):'');}catch(x){tell(errorText(x.message));}finally{pw.value='';go.disabled=false;}};
   body.replaceChildren(el('p',{className:'small muted',textContent:tr('hint')}),form,el('p',{className:'small muted',textContent:tr('privacy')}));
  }
@@ -184,10 +186,10 @@ export function installAccountSync(root,app){
   const sig=JSON.stringify([homeLocale(),acct.signedIn,acct.id,conflicts.length,acct.signedIn&&['indicators','layout-phone'].map(n=>devices(n).map(d=>[d.device,d.at]))]);if(sig===shown)return;shown=sig;acct.signedIn?signedIn():signedOut();
  }
  // what a colliding item is called, and one side of it in words
- const itemName=c=>{const v=c.mine||c.theirs;if(c.kind==='watch')return c.key.startsWith('i|')?v?.symbol||c.key:tr('group',{p0:c.key.slice(2)});return c.key.replace(/^c\|/,'').split('|')[0].split(':').pop();};
+ const itemName=c=>{const v=c.mine||c.theirs;if(c.kind==='options')return tr('opt.'+({style:'style','desktop.chart.tradeMarks.v1':'marks','desktop.chart.tradeMarks.style.v1':'marks','desktop.chart.rangeExtremes.v1':'range','desktop.drawAlerts.button.v2':'bell','penny.ui.startScreen.v1':'start','desk.setupConfig.v1':'setup'}[c.key]||'compass'));if(c.kind==='watch')return c.key.startsWith('i|')?v?.symbol||c.key:tr('group',{p0:c.key.slice(2)});return c.key.replace(/^c\|/,'').split('|')[0].split(':').pop();};
  const num=n=>typeof n==='number'?n.toLocaleString(homeLocale(),{maximumSignificantDigits:8}):n;
  function sideText(c,v){
-  if(v===undefined)return tr('none');if(typeof v!=='object')return String(v);
+  if(v===undefined)return tr('none');if(c.kind==='options'&&(v==='1'||v==='0'))return tr(v==='1'?'on':'offValue');if(typeof v!=='object')return c.kind==='options'&&c.key==='style'?tr('opt.'+v):String(v);if(c.kind==='options')return tr('opt.own');
   if(c.kind==='watch')return [v.name,v.label].filter(Boolean).join(' · ');
   if(c.kind==='drawings')return [v.tool,v.text?.value,...(v.points||[]).slice(0,2).map(p=>num(p.price))].filter(x=>x!=null&&x!=='').join(' · ');
   if(c.kind==='alerts')return [v.title,num(v.source?.price),v.interval].filter(x=>x!=null&&x!=='').join(' · ');

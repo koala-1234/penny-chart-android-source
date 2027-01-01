@@ -85,3 +85,15 @@ test('a drawing on a Korean stock goes under the market name a PC uses, unless t
  assert.ok(P.drawingsRead(pc,{},mine('pc:005930'),{listed,far:pc})['KRX:005930|5-d1']);
  const both={...pc,'KOSPI:005930|2-d9':pc['KRX:005930|1-d9']};assert.ok(P.drawingsRead(both,{},mine('pc:005930'),{listed,far:both})['KOSPI:005930|5-d1']);
 });
+const store=(o={})=>{const m=new Map(Object.entries(o));return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v))};};
+class Opt{constructor(s={},st={}){this.s={theme:'dark',tradeMarks:true,tradeMarkStyle:'letters',...s};this.st=store(st);}
+ read(){return P.optionsRead(this.local||{},this.links,this.s,this.st);}
+ sync(acc){const m=M.merge('options',this.base||null,this.read(),acc.options||{});this.local=m.local;this.links=P.optionsWrite(m.local,this.s,this.st).links;acc.options=structuredClone(m.remote);this.base=m.base;return m.conflicts;}}
+test('options: an untouched phone takes the account theme and sends nothing of its own; unknown ones stay',()=>{
+ const acc={},a=new Opt();a.sync(acc);assert.deepEqual(acc.options,{});
+ acc.options={style:'light','desktop.chart.tradeMarks.style.v1':'small','desktop.chart.rangeExtremes.v1':'0','desktop.judge.view':{a:1},'desk.setupConfig.v1':{ma:50}};
+ const want=structuredClone(acc.options);assert.deepEqual(a.sync(acc),[]);assert.deepEqual(acc.options,want);assert.equal(a.s.theme,'light');assert.equal(a.s.rangeExtremes,false);assert.equal(a.s.tradeMarkStyle,'letters');assert.equal(a.st.getItem('desk.setupConfig.v1'),'{"ma":50}');
+ a.sync(acc);assert.deepEqual(acc.options,want);
+ a.s.theme='dark';a.s.tradeMarkStyle='arrows';a.sync(acc);assert.deepEqual(acc.options,{...want,style:'dark','desktop.chart.tradeMarks.style.v1':'arrows'});
+});
+test('options: both changed asks',()=>{const acc={options:{style:'light'}},a=new Opt({theme:'dark'}),b=new Opt();a.sync(acc);b.sync(acc);a.st.setItem('penny.ui.startScreen.v1','chart');b.st.setItem('penny.ui.startScreen.v1','last');a.sync(acc);assert.equal(b.sync(acc).length,1);});
